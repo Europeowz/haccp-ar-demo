@@ -9,7 +9,7 @@ const element = (tag, text, className) => {
 let count = 0;
 
 /** The same process ID links every model view to its requirements and missing evidence. */
-export function setupHaccpLink({mount, mode = 'overlay', canSelectProcess = () => true, onProcess = () => {}, onScenario = () => {}}) {
+export function setupHaccpLink({mount, mode = 'overlay', decisionFirst = false, canSelectProcess = () => true, onProcess = () => {}, onScenario = () => {}}) {
   if (!mount) return null;
   const id = `haccp-link-${++count}`;
   let currentId = 'p01', context = '', opened = false, scenarioStep = -1, lastFocus = null;
@@ -57,6 +57,13 @@ export function setupHaccpLink({mount, mode = 'overlay', canSelectProcess = () =
     body.append(chips);
     body.append(element('h3', `${process.number || currentId.slice(1)} ${process.name}`));
     if (context) body.append(element('p', `当前模型位置：${context}`, 'haccp-context'));
+    if (decisionFirst) {
+      const decision = element('section', undefined, 'ccp-decision');
+      const heading = element('strong', 'CCP 判定');
+      heading.append(element('span', process.ccpStatus || '待企业确认'));
+      decision.append(heading, element('p', process.ccpReason || '判定依据待企业补充'));
+      body.append(decision);
+    }
     const status = element('div', undefined, 'haccp-pending');
     status.append(element('strong', '实际放行：未确认'), element('span', '缺少企业现场证据，不能由模型或演示操作替代放行。'));
     body.append(status);
@@ -67,6 +74,7 @@ export function setupHaccpLink({mount, mode = 'overlay', canSelectProcess = () =
     body.append(hazards);
     const summary = element('dl', undefined, 'haccp-controls');
     for (const [label, value] of [['控制措施',process.controls],['CCP 判定',process.ccpStatus],['判定依据',process.ccpReason],['岗位职责',process.ownerRole]]) {
+      if (decisionFirst && (label === 'CCP 判定' || label === '判定依据')) continue;
       summary.append(element('dt',label), element('dd',value || '待企业确认'));
     }
     body.append(summary);
@@ -111,6 +119,7 @@ export function setupHaccpLink({mount, mode = 'overlay', canSelectProcess = () =
       const link=element('a',label);link.href=url;link.target='_blank';link.rel='noopener';basis.append(link,document.createTextNode(' '));
     }
     links.append(basis); body.append(links); panel.append(body);
+    if (decisionFirst) panel.scrollTop = 0;
   }
   function setProcess(id, options = {}) {
     if (!/^p0[1-6]$/.test(id) || !getHaccpProcess(id)) return;
@@ -124,6 +133,7 @@ export function setupHaccpLink({mount, mode = 'overlay', canSelectProcess = () =
       if(sibling===panel)continue;
       inertSiblings.set(sibling,sibling.inert);sibling.inert=true;
     }
+    if (decisionFirst) panel.scrollTop = 0;
     panel.querySelector('button')?.focus({preventScroll:true});
   }
   function closePanel() {

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN" data-version="17">
+<html lang="zh-CN" data-version="18">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -37,10 +37,10 @@
     }
   </script>
   <link rel="modulepreload" href="vendor/model-viewer-4.3.1.min.js">
-  <link rel="modulepreload" href="haccp-link.js?v=15">
+  <link rel="modulepreload" href="haccp-link.js?v=18">
   <link rel="modulepreload" href="haccp-data.js?v=13">
   <link rel="modulepreload" href="case-data.js">
-  <script type="module" src="scan-v17.js"></script>
+  <script type="module" src="scan-v18.js"></script>
   <style>
 .haccp-peek { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 10px; margin: 0 0 7px; border: 1px solid #cddfe5; border-radius: 9px; background: #fffffff2; color: #244d59; }
 .haccp-peek > div { min-width: 0; }
@@ -207,6 +207,49 @@ footer a{font-weight:700;color:var(--teal)}
  #pitch h1{display:none}
 }
 
+/* Process callouts are screen sized. Their pointers follow model-viewer's camera. */
+#ccp-toggle{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:13px;border-radius:20px;min-height:33px;padding:4px 12px;color:#49616c;border-color:#b8d0d0}
+#ccp-toggle[aria-pressed=true]{background:#e0f6f2;color:#00625d;border-color:#9bd7ce}
+#ccp-toggle svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round}
+#ccp-toggle[aria-pressed=true] .eye-off{display:none}
+.bar{padding-block:8px}
+#hint{margin-left:auto}
+#ccp-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.ccp-anchor{display:block;width:0;height:0;pointer-events:none}
+#ccp-layer svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#ccp-layer polyline{stroke:#11736e;stroke-width:1.35;stroke-linejoin:round;fill:none}
+#ccp-layer circle{fill:#05796f;stroke:white;stroke-width:1.8}
+.ccp-mark{position:absolute;left:0;top:0;pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#fff;color:#063d45;border:1px solid #a4c9c7;box-shadow:0 2px 6px #12393c10;border-radius:9px;width:var(--tag-width);height:var(--tag-height);min-height:0;padding:0;line-height:1.15}
+.ccp-mark strong{font-size:14px;display:flex;align-items:baseline;gap:6px}
+.ccp-mark b{font-size:12px;color:#00786f;font-variant-numeric:tabular-nums}
+.ccp-mark small{color:#8d4a04;font-weight:600;font-size:11px;white-space:nowrap}
+.ccp-mark:is(:hover,:focus-visible){border-color:#00756e;background:#effffa}
+.ccp-mark:active{box-shadow:inset 0 0 0 1px #00756e}
+#ccp-layer.single .ccp-mark{transform:none!important;left:10px;top:10px;width:auto;height:auto;padding:7px 11px;flex-direction:row;gap:10px;min-height:34px;background:#ffffffed}
+#ccp-layer.single .ccp-mark small{padding-left:9px;border-left:1px solid #a4c9c7}
+#ccp-layer.single svg{display:none}
+.haccp-processes{display:grid;grid-template-columns:repeat(3,1fr);margin:10px 0 4px}
+.haccp-processes button{font-size:13px;padding:4px;min-height:34px}
+.ccp-decision{padding:13px 15px;border-radius:10px;background:#fff5e5;color:#613a0a;margin:6px 0 12px}
+.ccp-decision strong{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:16px}
+.ccp-decision span{color:#814211;background:#ffe2b4;border-radius:16px;font-size:13px;padding:2px 10px}
+.ccp-decision p{line-height:1.65;font-size:14px;margin:6px 0 0}
+.haccp-hazards p,.haccp-controls dd,.haccp-controls dt,.haccp-hazards strong{font-size:13px}
+@media(max-width:675px),(max-height:560px){
+ .bar{padding-block:5px}
+ #ccp-toggle{font-size:12px;gap:4px;min-height:31px;padding:4px 9px}
+ #ccp-toggle svg{width:15px;height:15px}
+ #hint{display:none}
+ .ccp-mark strong{font-size:13px}
+ .ccp-mark small{font-size:11px}
+ #ccp-layer.single .ccp-mark{padding:5px 9px;left:8px;top:8px;gap:7px}
+ .haccp-processes button{font-size:12px}
+}
+@media(max-width:355px){
+ .haccp-processes button{font-size:11px;padding:3px}
+}
+
+
   </style>
 </head>
 <body>
@@ -219,12 +262,17 @@ footer a{font-weight:700;color:var(--teal)}
       </header>
       <div class="layout">
         <section class="view" aria-label="3D 生产线">
-          <div class="bar"><strong id="label">从空瓶到装箱</strong><span id="hint">拖动旋转 · 双指缩放</span></div>
+          <div class="bar"><strong id="label">从空瓶到装箱</strong><span id="hint">拖动旋转 · 双指缩放</span>
+            <button id="ccp-toggle" type="button" aria-label="隐藏 CCP 标注" aria-pressed="true" aria-controls="ccp-layer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3.2"/><path class="eye-off" d="M3 3L21 21"/></svg>CCP 标注
+            </button>
+          </div>
           <div id="stage">
             <model-viewer id="viewer" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity=".86" shadow-softness=".8" exposure=".97" field-of-view="32deg" min-camera-orbit="auto auto .19m" max-camera-orbit="auto auto 10m" loading="eager" reveal="auto" alt="饮用水灌装线三维示意，从理瓶输送到旋盖、贴标和装箱">
               <span slot="progress-bar"></span>
             </model-viewer>
             <img id="poster" fetchpriority="high" src="assets/line-v17.webp" alt="从进瓶到装箱的生产线全景">
+            <div id="ccp-layer" role="group" aria-label="工位与 CCP 判定" hidden></div>
             <div id="bottle-status" hidden><i></i><span></span></div>
             <div id="loading" role="status">正在加载 3D 产线…</div>
             <button type="button" id="retry" hidden>重新加载模型</button>
