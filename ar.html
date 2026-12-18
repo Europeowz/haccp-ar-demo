@@ -254,8 +254,11 @@
       if ((query.get('case') || 'water') !== 'water') return;
       const preload = document.createElement('link');
       preload.rel = 'preload'; preload.as = 'fetch'; preload.crossOrigin = 'anonymous';
-      preload.href = 'assets/shop-v16.glb';
+      window.shopFast = typeof WebAssembly === 'object' && typeof WebAssembly.validate === 'function' &&
+        WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0]));
+      preload.href = window.shopFast ? 'assets/shop-v17.glb' : 'assets/shop-v16.glb';
       preload.fetchPriority = 'high'; document.head.append(preload);
+      if (!window.shopFast) return;
       window.ModelViewerElement = { ...(window.ModelViewerElement || {}),
         meshoptDecoderLocation: new URL('vendor/meshopt/meshopt_decoder.js', location.href).href };
     })();
@@ -273,14 +276,14 @@
   <link rel="stylesheet" href="orientation-shared.css?v=13">
   <link rel="stylesheet" href="responsive-v7.css?v=12">
   <link rel="stylesheet" href="haccp-link.css?v=13">
-  <script type="module" src="ar.js?v=16"></script>
+  <script type="module" src="ar.js?v=17"></script>
 </head>
 <body>
   <main id="stage" class="stage camera-opening orientation-surface" aria-label="产线仿真展示">
     <video id="camera-feed" autoplay muted playsinline aria-hidden="true"></video>
     <section id="camera-gate" class="camera-gate" aria-label="仿真展示入口"><div class="camera-gate-card"><svg viewBox="0 0 64 64" fill="none" aria-hidden="true"><path d="M6 21V7h14m24 0h14v14M6 43v14h14m24 0h14V43M18 24l14-8 14 8v16l-14 8-14-8V24Zm0 0 14 8 14-8M32 32v16" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><h1 id="ar-entry-title">产线仿真展示</h1><p id="camera-gate-message" role="status">正在申请仿真展示所需的相机权限，请在浏览器提示中允许。</p><p id="ar-entry-context" class="ar-entry-context" hidden></p><div class="camera-gate-actions"><button id="camera-retry" type="button" hidden>重试仿真展示</button><button id="camera-fallback" type="button">切换 3D</button></div><small>授权后直接呈现产线模型 · 无需安装</small></div></section>
     <div class="studio-ground" aria-hidden="true"></div>
-    <model-viewer id="viewer" data-src="assets/shop-v16.glb" poster="assets/shop-v16.webp"
+    <model-viewer id="viewer" data-src="assets/shop-v17.glb" poster="assets/shop-v17.webp"
       alt="饮料灌装线三维示意模型，可旋转缩放、查看工序及设备结构"
       camera-controls interaction-prompt="none" touch-action="none"
       camera-target="0m 0.18m -0.20m" camera-orbit="28deg 60deg 4.5m" field-of-view="32deg"

@@ -6,8 +6,8 @@ import { setupHaccpLink } from './haccp-link.js?v=15';
 
 // Switch these paths only after the corresponding local assets exist.
 const ASSETS = {
-  line: 'assets/shop-v16.glb',
-  poster: 'assets/shop-v16.webp',
+  line: window.shopFast ? 'assets/shop-v17.glb' : 'assets/shop-v16.glb',
+  poster: 'assets/shop-v17.webp',
   valveStructure: 'assets/filler-structure.glb',
   lineStructure: 'assets/line-exploded-v12.json',
   target: '0m 0.18m -0.20m',
