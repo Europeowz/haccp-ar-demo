@@ -14,7 +14,7 @@
       // Match the AR entrance URL so navigation can reuse the downloaded model.
       const preload = document.createElement('link');
       preload.rel = 'preload'; preload.as = 'fetch'; preload.crossOrigin = 'anonymous';
-      preload.href = 'assets/factory-mobile-v9.glb';
+      preload.href = 'assets/shop-v16.glb';
       preload.fetchPriority = 'high'; document.head.append(preload);
       window.ModelViewerElement = { ...(window.ModelViewerElement || {}),
         meshoptDecoderLocation: new URL('vendor/meshopt/meshopt_decoder.js', location.href).href };
@@ -85,7 +85,7 @@
         <div class="viewer-shell">
           <span class="stage-label">PET / STILL WATER</span>
           <model-viewer id="viewer"
-            data-src="assets/factory-mobile-v9.glb" poster="assets/factory-premium.webp"
+            data-src="assets/shop-v16.glb" poster="assets/shop-v16.webp"
             alt="瓶装水示范车间三维模型，包含灌装生产线及水处理、卫生和监控示意设施"
             camera-controls touch-action="pan-y" interaction-prompt="none"
             camera-target="0m 0.18m -0.20m" camera-orbit="28deg 44deg 5.1m" field-of-view="32deg"
